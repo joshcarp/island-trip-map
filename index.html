@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulf Islands trip map</title>
+<style>
+  :root { --ink:#1b1b1b; --quiet:#5c5c5c; --line:#d8d4cc; --accent:#1f6fd1; --bg:#f6f4f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg);
+         display:grid; grid-template-columns:340px 1fr; height:100vh; }
+  aside { overflow:auto; padding:20px; border-right:1px solid var(--line); background:#fff; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .sub { color:var(--quiet); font-size:13px; margin:0 0 16px; }
+  h2 { font-size:13px; text-transform:none; color:var(--quiet); margin:18px 0 8px; font-weight:600; }
+  .item { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; cursor:pointer; background:#fff; }
+  .item:hover, .item:focus { border-color:var(--accent); outline:none; }
+  .item b { display:block; }
+  .item span { color:var(--quiet); font-size:13px; }
+  .num { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff;
+         font-size:12px; font-weight:700; margin-right:6px; }
+  #map { height:100vh; }
+  #keybox { padding:24px; max-width:520px; }
+  #keybox input { width:100%; font-size:16px; padding:10px; margin:8px 0; }
+  #keybox button { font-size:16px; padding:10px 16px; }
+  .note { color:var(--quiet); font-size:12px; margin-top:16px; }
+  @media (max-width:760px) { body { grid-template-columns:1fr; grid-template-rows:auto 60vh; height:auto; } #map { height:60vh; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Gulf Islands, Dec 25–30</h1>
+  <p class="sub">Galiano, Mayne, Pender by car. Tap a row to zoom.</p>
+
+  <h2>Sailings</h2>
+  <div id="legs"></div>
+
+  <h2>Where to stay</h2>
+  <div id="stays"></div>
+
+  <h2>Estimate for 2 people and a car (CAD)</h2>
+  <div class="item" style="cursor:default">
+    <span>
+      Ferries: $126 (Swartz Bay ↔ Galiano $69.95 return, plus 2 hops at $28.25)<br>
+      Stays, first picks: $904 (Cedar Log Home $344, Raylia Cottage $301, Forest Haven $259)<br>
+      Food: about $450 (groceries for 5 days and Christmas dinner, plus 2 or 3 meals out)<br>
+      Fuel: about $30 (about 150 km)<br>
+      <b>Total: about $1,510</b>
+      Cheaper stays (Rain Lily, Grove B&amp;B, Forest Haven: $761) bring it to about $1,370.
+      Airbnb taxes at checkout can add about 10 to 15 percent to the stays.
+    </span>
+  </div>
+
+  <p class="note">Ferry times: BC Ferries seasonal schedules, checked 23 Dec 2026. These sailings take no bookings: cars board in order of arrival.
+  Route lines join the terminals in straight lines, not the boat's real path. Stay pins show the island only; Airbnb gives the address after booking.
+  Prices are Airbnb totals for 2 guests, seen 23 Dec 2026.</p>
+</aside>
+<div id="map">
+  <div id="keybox" hidden>
+    <h1>Google Maps API key</h1>
+    <p>Paste a Google Maps JavaScript API key. It is kept only in this browser (localStorage), not in this file.
+       You can also open the file with <code>?key=YOUR_KEY</code> at the end of its address.</p>
+    <input id="keyin" type="password" autocomplete="off" placeholder="AIza...">
+    <button id="keygo">Load map</button>
+    <p id="keyerr" class="note"></p>
+  </div>
+</div>
+
+<script src="maps-key.js"></script>
+<script>
+{
+  const terminals = {
+    sb: { name: "Swartz Bay (Victoria)", pos: { lat: 48.6887, lng: -123.4106 } },
+    st: { name: "Sturdies Bay, Galiano", pos: { lat: 48.8770, lng: -123.3150 } },
+    vb: { name: "Village Bay, Mayne", pos: { lat: 48.8446, lng: -123.3227 } },
+    ob: { name: "Otter Bay, Pender", pos: { lat: 48.7978, lng: -123.3113 } }
+  };
+
+  const legs = [
+    { n: 1, day: "Fri Dec 25", time: "10:10 am → 11:45 am", from: "sb", to: "st", via: ["vb"], note: "Swartz Bay → Galiano, change boats at Mayne. Backups: 4:00 pm, 7:30 pm direct. The 9:10 am takes foot passengers only." },
+    { n: 2, day: "Sun Dec 27", time: "11:20 am → 11:45 am", from: "st", to: "vb", via: [], note: "Galiano → Mayne, direct. Backups: 12:15 pm, 4:20 pm." },
+    { n: 3, day: "Mon Dec 28", time: "11:35 am → 12:00 pm", from: "vb", to: "ob", via: [], note: "Mayne → Pender, direct. Backups: 3:55 pm (21 and 28 Dec only), 9:15 pm." },
+    { n: 4, day: "Wed Dec 30", time: "11:50 am → 12:30 pm", from: "ob", to: "sb", via: [], note: "Pender → Swartz Bay, direct. Backups: 3:20 pm, 7:05 pm." }
+  ];
+
+  const stays = [
+    { island: "Galiano", dates: "Dec 25–27, 2 nights", pos: { lat: 48.925, lng: -123.430 },
+      options: ["Cedar Log Home Galiano, $344 (4.88, 659 reviews)", "Rain Lily Cottage on Galiano, $251 (4.91, 143 reviews)"] },
+    { island: "Mayne", dates: "Dec 27–28, 1 night", pos: { lat: 48.840, lng: -123.290 },
+      options: ["Raylia Cottage Farm Stay, $301 (4.92, 370 reviews)", "Grove B&B, Big Leaf Maple Family Room, $251 (5.0, 10 reviews)"] },
+    { island: "Pender", dates: "Dec 28–30, 2 nights", pos: { lat: 48.770, lng: -123.280 },
+      options: ["Forest Haven BNB, hot tub, $259 (4.96, 494 reviews)", "Nosy Point B&B, Captain's Room, $306 (4.96, 125 reviews)"] }
+  ];
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const $ = id => document.getElementById(id);
+
+  $("legs").innerHTML = legs.map(l =>
+    `<div class="item" tabindex="0" data-leg="${l.n}"><b><span class="num">${l.n}</span>${esc(l.day)}, ${esc(l.time)}</b><span>${esc(l.note)}</span></div>`).join("");
+  $("stays").innerHTML = stays.map((s, i) =>
+    `<div class="item" tabindex="0" data-stay="${i}"><b>${esc(s.island)} · ${esc(s.dates)}</b><span>${s.options.map(esc).join("<br>")}</span></div>`).join("");
+
+  let map, info, legLines = {}, stayMarkers = [];
+
+  function legPath(l) { return [l.from, ...l.via, l.to].map(k => terminals[k].pos); }
+
+  window.initTripMap = async function () {
+    const { Map, InfoWindow, Polyline, LatLngBounds } = await google.maps.importLibrary("maps");
+    const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary("marker");
+
+    map = new Map($("map"), { center: { lat: 48.80, lng: -123.34 }, zoom: 10, mapId: "DEMO_MAP_ID", mapTypeControl: true });
+    info = new InfoWindow();
+
+    const arrow = { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 3, strokeColor: "#1f6fd1", fillColor: "#1f6fd1", fillOpacity: 1 };
+    for (const l of legs) {
+      const line = new Polyline({ map, path: legPath(l), geodesic: true, strokeColor: "#1f6fd1", strokeOpacity: 0.9, strokeWeight: 4,
+        icons: [{ icon: arrow, offset: "60%" }] });
+      line.addListener("click", e => { info.setContent(`<b>${l.n} · ${esc(l.day)}, ${esc(l.time)}</b><br>${esc(l.note)}`); info.setPosition(e.latLng); info.open({ map }); });
+      legLines[l.n] = line;
+    }
+
+    for (const t of Object.values(terminals)) {
+      const pin = new PinElement({ background: "#1b1b1b", borderColor: "#1b1b1b", glyphColor: "#fff", scale: 0.8 });
+      const m = new AdvancedMarkerElement({ map, position: t.pos, title: t.name, content: pin.element, gmpClickable: true });
+      m.addListener("click", () => { info.setContent(`<b>${esc(t.name)}</b><br>Ferry terminal`); info.open({ map, anchor: m }); });
+    }
+
+    stays.forEach((s, i) => {
+      const pin = new PinElement({ background: "#c8371e", borderColor: "#8f2413", glyphColor: "#fff", glyphText: s.island[0] });
+      const m = new AdvancedMarkerElement({ map, position: s.pos, title: `${s.island} stay`, content: pin.element, gmpClickable: true });
+      const html = `<b>${esc(s.island)} · ${esc(s.dates)}</b><br>${s.options.map(esc).join("<br>")}<br><i>Pin shows the island, not the address.</i>`;
+      m.addListener("click", () => { info.setContent(html); info.open({ map, anchor: m }); });
+      stayMarkers[i] = { m, html };
+    });
+
+    const all = new LatLngBounds();
+    Object.values(terminals).forEach(t => all.extend(t.pos));
+    stays.forEach(s => all.extend(s.pos));
+    map.fitBounds(all, 40);
+
+    document.querySelectorAll("[data-leg]").forEach(el => {
+      const go = () => {
+        const l = legs.find(x => x.n === Number(el.dataset.leg));
+        const b = new LatLngBounds(); legPath(l).forEach(p => b.extend(p)); map.fitBounds(b, 80);
+        info.setContent(`<b>${l.n} · ${esc(l.day)}, ${esc(l.time)}</b><br>${esc(l.note)}`);
+        info.setPosition(terminals[l.to].pos); info.open({ map });
+      };
+      el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    });
+    document.querySelectorAll("[data-stay]").forEach(el => {
+      const go = () => {
+        const s = stayMarkers[Number(el.dataset.stay)];
+        map.panTo(s.m.position); map.setZoom(12);
+        info.setContent(s.html); info.open({ map, anchor: s.m });
+      };
+      el.addEventListener("click", go); el.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    });
+  };
+
+  window.gm_authFailure = () => {
+    try { localStorage.removeItem("gmapsKey"); } catch (e) {}
+    $("map").innerHTML = '<div style="padding:24px">Google refused the API key. Reload the page and paste a valid key (Maps JavaScript API enabled, billing on).</div>';
+  };
+
+  function loadMaps(key) {
+    const s = document.createElement("script");
+    s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=weekly&loading=async&callback=initTripMap";
+    s.async = true;
+    s.onerror = () => { $("keyerr").textContent = "Could not load Google Maps. Check the network."; };
+    document.head.appendChild(s);
+  }
+
+  let key = new URLSearchParams(location.search).get("key") || window.GMAPS_KEY;
+  try { if (key) localStorage.setItem("gmapsKey", key); else key = localStorage.getItem("gmapsKey"); } catch (e) {}
+
+  if (key) loadMaps(key);
+  else {
+    $("keybox").hidden = false;
+    $("keygo").addEventListener("click", () => {
+      const k = $("keyin").value.trim();
+      if (!k) return;
+      try { localStorage.setItem("gmapsKey", k); } catch (e) {}
+      $("keybox").hidden = true;
+      loadMaps(k);
+    });
+  }
+}
+</script>
+</body>
+</html>
