@@ -29,8 +29,8 @@
 </head>
 <body>
 <aside>
-  <h1>Gulf Islands, Dec 25–30</h1>
-  <p class="sub">Galiano, Mayne, Pender by car. Tap a row to zoom.</p>
+  <h1>Gulf Islands, Dec 25–29</h1>
+  <p class="sub">Mayne, then Pender, 2 nights each, by car. Tap a row to zoom. Not booked yet.</p>
 
   <h2>Sailings</h2>
   <div id="legs"></div>
@@ -41,13 +41,13 @@
   <h2>Estimate for 2 people and a car (CAD)</h2>
   <div class="item" style="cursor:default">
     <span>
-      Ferries: $126 (Swartz Bay ↔ Galiano $69.95 return, plus 2 hops at $28.25)<br>
-      Stays, first picks: $904 (Cedar Log Home $344, Raylia Cottage $301, Forest Haven $259)<br>
-      Food: about $450 (groceries for 5 days and Christmas dinner, plus 2 or 3 meals out)<br>
-      Fuel: about $30 (about 150 km)<br>
-      <b>Total: about $1,510</b>
-      Cheaper stays (Rain Lily, Grove B&amp;B, Forest Haven: $761) bring it to about $1,370.
-      Airbnb taxes at checkout can add about 10 to 15 percent to the stays.
+      Stays: $704 (Forest Suite, Mayne $347; Nosy Point Admiral's Room, Pender $357)<br>
+      Ferries: about $100 (estimate)<br>
+      Groceries: about $200<br>
+      Fuel: about $30<br>
+      <b>Total: about $1,030</b><br>
+      Cheaper option: Salt Spring (Fir Room + breakfast, $274) instead of Mayne brings it to about $960.
+      Airbnb tax at checkout can add to the stays.
     </span>
   </div>
 
@@ -71,27 +71,22 @@
 {
   const terminals = {
     sb: { name: "Swartz Bay (Victoria)", pos: { lat: 48.6887, lng: -123.4106 } },
-    st: { name: "Sturdies Bay, Galiano", pos: { lat: 48.8770, lng: -123.3150 } },
     vb: { name: "Village Bay, Mayne", pos: { lat: 48.8446, lng: -123.3227 } },
     ob: { name: "Otter Bay, Pender", pos: { lat: 48.7978, lng: -123.3113 } }
   };
 
   const legs = [
-    { n: 1, day: "Fri Dec 25", time: "10:10 am → 11:45 am", from: "sb", to: "st", via: ["vb"], note: "Swartz Bay → Galiano, change boats at Mayne. Backups: 4:00 pm, 7:30 pm direct. The 9:10 am takes foot passengers only." },
-    { n: 2, day: "Sun Dec 27", time: "11:20 am → 11:45 am", from: "st", to: "vb", via: [], note: "Galiano → Mayne, direct. Backups: 12:15 pm, 4:20 pm." },
-    { n: 3, day: "Mon Dec 28", time: "11:35 am → 12:00 pm", from: "vb", to: "ob", via: [], note: "Mayne → Pender, direct. Backups: 3:55 pm (21 and 28 Dec only), 9:15 pm." },
-    { n: 4, day: "Wed Dec 30", time: "11:50 am → 12:30 pm", from: "ob", to: "sb", via: [], note: "Pender → Swartz Bay, direct. Backups: 3:20 pm, 7:05 pm." }
+    { n: 1, day: "Fri Dec 25", time: "10:10 am → 11:05 am", from: "sb", to: "vb", via: [], note: "Swartz Bay → Mayne, direct. Backups: 4:00 pm, 7:25 pm (via Pender)." },
+    { n: 2, day: "Sun Dec 27", time: "11:55 am → 12:20 pm", from: "vb", to: "ob", via: [], note: "Mayne → Pender, direct. Others: 8:15 am, 12:55 pm, 3:30 pm (Dec 27 only), 4:55 pm." },
+    { n: 3, day: "Tue Dec 29", time: "11:50 am → 12:30 pm", from: "ob", to: "sb", via: [], note: "Pender → Swartz Bay, direct. Others: 7:40 am, 9:10 am, 3:20 pm, 7:05 pm." }
   ];
 
   const stays = [
-    { island: "Galiano", dates: "Dec 25–27, 2 nights", pos: { lat: 48.925, lng: -123.430 },
-      options: ["Cedar Log Home Galiano, $344 (4.88, 659 reviews)", "Rain Lily Cottage on Galiano, $251 (4.91, 143 reviews)"] },
-    { island: "Mayne", dates: "Dec 27–28, 1 night", pos: { lat: 48.840, lng: -123.290 },
-      options: ["Raylia Cottage Farm Stay, $301 (4.92, 370 reviews)", "Grove B&B, Big Leaf Maple Family Room, $251 (5.0, 10 reviews)"] },
-    { island: "Pender", dates: "Dec 28–30, 2 nights", pos: { lat: 48.770, lng: -123.280 },
-      options: ["Forest Haven BNB, hot tub, $259 (4.96, 494 reviews)", "Nosy Point B&B, Captain's Room, $306 (4.96, 125 reviews)"] }
+    { island: "Mayne", dates: "Dec 25–27, 2 nights", pos: { lat: 48.840, lng: -123.290 },
+      options: ["Private 2 Bedroom Forest Suite Near Ocean, $347 (4.89, 64 reviews)"] },
+    { island: "Pender", dates: "Dec 27–29, 2 nights", pos: { lat: 48.770, lng: -123.280 },
+      options: ["Nosy Point B&B, Admiral's Room, $357 (4.97, 78 reviews)"] }
   ];
-
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const $ = id => document.getElementById(id);
 
