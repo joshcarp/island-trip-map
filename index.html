@@ -29,8 +29,8 @@
 </head>
 <body>
 <aside>
-  <h1>Gulf Islands, Dec 25–29</h1>
-  <p class="sub">Mayne, then Pender, 2 nights each, by car, with a Galiano day trip. Tap a row to zoom. Not booked yet.</p>
+  <h1>Gulf Islands and Ladysmith, Dec 25–29</h1>
+  <p class="sub">Mayne for 2 nights (booked) with a Galiano day trip, then Salt Spring for 1 night and Ladysmith for the lights. By car. Dec 27–29 is still open. Tap a row to zoom.</p>
 
   <h2>Sailings</h2>
   <div id="legs"></div>
@@ -41,18 +41,19 @@
   <h2>Estimate for 2 people and a car (CAD)</h2>
   <div class="item" style="cursor:default">
     <span>
-      Stays: $704 (Forest Suite, Mayne $347; Nosy Point Admiral's Room, Pender $357)<br>
-      Ferries: about $100, plus about $56 for the Galiano day trip (estimates)<br>
+      Forest Suite, Mayne: $347 (booked)<br>
+      Salt Spring, 1 night: about $300–430 (not booked)<br>
+      Ladysmith: friend's place (to ask)<br>
+      Ferries: Swartz Bay return $69.95, Galiano day trip $56.50, Mayne → Salt Spring $28.25, Crofton $63.20<br>
       Groceries: about $200<br>
-      Fuel: about $30<br>
-      <b>Total: about $1,090</b><br>
-      Airbnb tax at checkout can add to the stays.
+      Fuel: about $50<br>
+      <b>Total: about $1,000–1,150</b> (about $650 if you skip the Salt Spring night)<br>
     </span>
   </div>
 
   <p class="note">Ferry times: BC Ferries seasonal schedules, checked 23 Dec 2026. These sailings take no bookings: cars board in order of arrival.
-  Route lines join the terminals in straight lines, not the boat's real path. Stay pins show the island only; Airbnb gives the address after booking.
-  Prices are Airbnb totals for 2 guests, seen 23 Dec 2026.</p>
+  Route lines join the terminals in straight lines, not the boat's real path. Stay pins show the area, not the address.
+  Prices seen 23 Dec 2026. Fallback for Dec 27: home on the 11:55 am from Mayne (via Pender, Swartz Bay 1:17 pm).</p>
 </aside>
 <div id="map">
   <div id="keybox" hidden>
@@ -72,22 +73,28 @@
     sb: { name: "Swartz Bay (Victoria)", pos: { lat: 48.6887, lng: -123.4106 } },
     st: { name: "Sturdies Bay, Galiano", pos: { lat: 48.8770, lng: -123.3150 } },
     vb: { name: "Village Bay, Mayne", pos: { lat: 48.8446, lng: -123.3227 } },
-    ob: { name: "Otter Bay, Pender", pos: { lat: 48.7978, lng: -123.3113 } }
+    ob: { name: "Otter Bay, Pender", pos: { lat: 48.7978, lng: -123.3113 } },
+    lh: { name: "Long Harbour, Salt Spring", pos: { lat: 48.8505, lng: -123.4515 } },
+    ve: { name: "Vesuvius Bay, Salt Spring", pos: { lat: 48.8775, lng: -123.5745 } },
+    cf: { name: "Crofton", pos: { lat: 48.8650, lng: -123.6378 } }
   };
 
   const legs = [
-    { n: 1, day: "Fri Dec 25", time: "10:10 am → 11:05 am", from: "sb", to: "vb", via: [], note: "Swartz Bay → Mayne, direct. Backups: 4:00 pm, 7:25 pm (via Pender)." },
+    { n: 1, day: "Fri Dec 25", time: "10:10 am → 11:05 am", from: "sb", to: "vb", via: [], note: "Swartz Bay → Mayne, direct. Be in line by 9:25 am. Backups: 4:00 pm, 7:25 pm (via Pender)." },
     { n: 2, day: "Sat Dec 26", time: "11:00 am → 11:25 am", from: "vb", to: "st", via: [], note: "Day trip: Mayne → Galiano with the car. Back: Galiano 5:40 pm → Mayne 6:05 pm. Check Boxing Day times the day before." },
-    { n: 3, day: "Sun Dec 27", time: "11:55 am → 12:20 pm", from: "vb", to: "ob", via: [], note: "Mayne → Pender, direct. Others: 8:15 am, 12:55 pm, 3:30 pm (Dec 27 only), 4:55 pm." },
-    { n: 4, day: "Tue Dec 29", time: "11:50 am → 12:30 pm", from: "ob", to: "sb", via: [], note: "Pender → Swartz Bay, direct. Others: 7:40 am, 9:10 am, 3:20 pm, 7:05 pm." }
+    { n: 3, day: "Sun Dec 27", time: "12:55 pm → 2:10 pm", from: "vb", to: "lh", via: ["ob"], note: "Mayne → Salt Spring (Long Harbour), stops at Pender. The only Sunday sailing on this route. Fallback: home on the 11:55 am (Swartz Bay 1:17 pm)." },
+    { n: 4, day: "Mon Dec 28", time: "afternoon, 25 min", from: "ve", to: "cf", via: [], note: "Salt Spring (Vesuvius) → Crofton: 1:45, 3:00, 4:15 or 5:30 pm. Then 29 min drive to Ladysmith for the Festival of Lights. Dec 29: drive home, about 1 hr 30 min." }
   ];
 
   const stays = [
-    { island: "Mayne", dates: "Dec 25–27, 2 nights", pos: { lat: 48.840, lng: -123.290 },
-      options: ["Private 2 Bedroom Forest Suite Near Ocean, $347 (4.89, 64 reviews)"] },
-    { island: "Pender", dates: "Dec 27–29, 2 nights", pos: { lat: 48.770, lng: -123.280 },
-      options: ["Nosy Point B&B, Admiral's Room, $357 (4.97, 78 reviews)"] }
+    { island: "Mayne", dates: "Dec 25–27, 2 nights, BOOKED", pos: { lat: 48.840, lng: -123.290 },
+      options: ["Forest Suite, $347. No kitchen: BBQ, kettle, coffee maker. Bring a cooler."] },
+    { island: "Salt Spring", dates: "Dec 27–28, 1 night, not booked", pos: { lat: 48.855, lng: -123.505 },
+      options: ["Ganges area, about $300–430. Choose by Dec 26."] },
+    { island: "Ladysmith", dates: "Dec 28–29, 1 night, to ask", pos: { lat: 48.9946, lng: -123.8186 },
+      options: ["Friend's place. Festival of Lights on First Avenue, until Jan 10."] }
   ];
+
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const $ = id => document.getElementById(id);
 
